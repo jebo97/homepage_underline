@@ -1,13 +1,15 @@
-name: Refresh book_meta (네이버 책 정보 갱신)
+name: Refresh book_meta (알라딘 책 정보 갱신)
 
 # 베스트셀러 아카이브(/archive)의 책 표지·소개를 주기적으로 갱신한다.
 # 개정판·리커버 등으로 바뀐 정보를 반영하기 위해 --refresh(매칭 성공 시에만 갱신,
-# 일시적 실패 시 기존 정보 보존) 모드로 전체 제목을 재조회한다.
+# 일시적 실패 시 기존 정보 보존) 로 재조회한다.
+# 알라딘 무료 일 한도(5,000건) 때문에 전체를 한 번에 못 돌려서 '주간 가중 순환':
+#   최근 2년 책은 매주 전부 + 오래된 책은 5등분해 주차별 1/5씩 → 5주에 전체 1바퀴.
 
 on:
   schedule:
-    # 매월 1일 18:00 UTC = 매월 2일 03:00 KST (cron 은 UTC 기준)
-    - cron: "0 18 1 * *"
+    # 매주 월요일 18:00 UTC = 화요일 03:00 KST (cron 은 UTC 기준)
+    - cron: "0 18 * * 1"
   workflow_dispatch: {}   # 수동 실행 버튼
 
 # 동시 실행 방지
@@ -29,11 +31,15 @@ jobs:
       - name: Install dependencies
         run: pip install supabase
 
-      - name: Refresh book_meta (알라딘 재조회)
+      - name: Refresh book_meta (알라딘 가중 순환)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ALADIN_TTB_KEY: ${{ secrets.ALADIN_TTB_KEY }}
-        run: python .github/scripts/enrich_book_meta.py --refresh
+        run: |
+          WEEK=$(date -u +%V)
+          PART=$(( 10#$WEEK % 5 ))   # ISO 주차 % 5 → 0~4 (5주에 오래된 책 1바퀴)
+          echo "ISO week $WEEK → part $PART / 5"
+          python .github/scripts/enrich_book_meta.py --refresh --parts 5 --part "$PART" --recent-years 2
 
       - name: Compute stats (저자 집계 등)
         env:

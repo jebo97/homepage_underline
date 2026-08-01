@@ -365,10 +365,40 @@ def existing_titles(supabase: Client):
     return titles
 
 
+def latest_years(supabase: Client):
+    """제목별 최근 차트인 연도 {title: max_year}. 주간 가중 갱신에서 '최근 책' 판별용."""
+    PAGE = 1000
+    ly, start = {}, 0
+    while True:
+        resp = supabase.table("bestsellers").select("title, year").order("id").range(start, start + PAGE - 1).execute()
+        batch = resp.data or []
+        for r in batch:
+            t, y = r.get("title"), r.get("year") or 0
+            if t and y > ly.get(t, 0):
+                ly[t] = y
+        if len(batch) < PAGE:
+            break
+        start += PAGE
+    return ly
+
+
+def _argval(name, default=None):
+    """`--name value` 형태 인자값 파싱(표준 라이브러리만 사용)."""
+    if name in sys.argv:
+        i = sys.argv.index(name)
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return default
+
+
 def main():
     force = "--force" in sys.argv
     refresh = "--refresh" in sys.argv  # 전체 재조회 + 매칭 성공 시에만 갱신(다운그레이드 안 함)
     process_all = force or refresh
+    # 주간 가중 갱신(알라딘 일 한도 대응): 최근 R년 책은 매주 전부, 오래된 책은 K/N 순환.
+    parts = int(_argval("--parts", 0) or 0)
+    part = int(_argval("--part", 0) or 0)
+    recent_years = int(_argval("--recent-years", 2) or 2)
     load_env_local()
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
     ttbkey = os.environ.get("ALADIN_TTB_KEY")
@@ -406,6 +436,19 @@ def main():
         print(f"이미 적재됨(건너뜀): {len(done)}개")
     todo = [t for t in titles if t not in done]
     mode = "refresh(매칭 성공 시에만 갱신)" if refresh else ("force(전체 덮어쓰기)" if force else "신규만")
+
+    # 주간 가중 순환: 최근 recent_years년 책은 이번 주에 전부, 나머지는 part/parts 슬라이스만.
+    if parts > 0 and refresh:
+        ly = latest_years(supabase)
+        maxy = max(ly.values()) if ly else 0
+        cutoff = maxy - (recent_years - 1)          # 예: max 2026, recent 2년 → 2025 이상
+        recent = [t for t in todo if ly.get(t, 0) >= cutoff]
+        old = [t for t in todo if ly.get(t, 0) < cutoff]
+        k = part % parts
+        old_slice = old[k::parts]                    # 오래된 책을 parts 등분해 이번 주 몫만
+        todo = recent + old_slice
+        print(f"주간 가중 갱신: 최근 {recent_years}년(≥{cutoff}) {len(recent)}권 전부 "
+              f"+ 오래된 책 순환 {len(old_slice)}권 (part {k}/{parts})")
     print(f"모드: {mode} / 이번에 처리할 제목: {len(todo)}개\n")
 
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
