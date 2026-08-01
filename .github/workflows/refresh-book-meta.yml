@@ -29,11 +29,10 @@ jobs:
       - name: Install dependencies
         run: pip install supabase
 
-      - name: Refresh book_meta (네이버 재조회)
+      - name: Refresh book_meta (알라딘 재조회)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
-          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          ALADIN_TTB_KEY: ${{ secrets.ALADIN_TTB_KEY }}
         run: python .github/scripts/enrich_book_meta.py --refresh
 
       - name: Compute stats (저자 집계 등)

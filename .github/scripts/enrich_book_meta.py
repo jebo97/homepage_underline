@@ -12,7 +12,7 @@
                                                   # (개정판·리커버 반영용. 일시적 실패 시 기존 정보 보존)
 
 준비:
-    - .env.local 에 SUPABASE_SERVICE_ROLE_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET
+    - .env.local 에 SUPABASE_SERVICE_ROLE_KEY, ALADIN_TTB_KEY (알라딘 상품 API 키)
     - Supabase 에 book_meta 테이블 생성 (scripts/create_book_meta.sql)
     - pip install supabase
 """
@@ -33,8 +33,9 @@ except ImportError:
     sys.exit("supabase 라이브러리가 없습니다: pip install supabase")
 
 SUPABASE_URL = "https://xvizopylegaghrcecjgl.supabase.co"
-NAVER_API = "https://openapi.naver.com/v1/search/book.json"
-THROTTLE = 0.12  # 초당 ~8건 (네이버 한도 보호)
+# 네이버 책 검색 API 종료(2026-07-31, 대체 없음)로 알라딘 상품 API(ItemSearch)로 이관.
+ALADIN_SEARCH = "https://www.aladin.co.kr/ttb/api/ItemSearch.aspx"
+THROTTLE = 0.12  # 초당 ~8건 (알라딘 한도 보호; 무료 일 5,000건)
 
 # 자동 매칭 불가 제목의 수동 매핑 (book/[id]/page.tsx 와 동일)
 NAVER_TITLE_OVERRIDES = {
@@ -188,18 +189,49 @@ def pick_best_match(items, title, author, publisher):
     return best if confident else None
 
 
-def fetch_naver_items(query, client_id, client_secret):
-    url = f"{NAVER_API}?query={urllib.parse.quote(query)}&display=100"
-    req = urllib.request.Request(url, headers={
-        "X-Naver-Client-Id": client_id,
-        "X-Naver-Client-Secret": client_secret,
+def _aladin_to_item(it):
+    """알라딘 검색 결과를 기존 매칭 로직이 기대하는(네이버 형태) 아이템으로 변환.
+    key: title/author('^'구분)/publisher/isbn/link/pubdate(YYYYMMDD)/discount/image/description"""
+    names = []
+    for part in (it.get("author") or "").split(","):
+        name = re.sub(r"\([^)]*\)", "", part).strip()  # '홍길동 (지은이)' → '홍길동'
+        if name:
+            names.append(name)
+    return {
+        "title": strip_tags(it.get("title") or ""),
+        "author": "^".join(names),  # 네이버처럼 저자 ^ 구분(대표저자 먼저)
+        "publisher": it.get("publisher") or "",
+        "isbn": it.get("isbn13") or it.get("isbn") or "",
+        "link": it.get("link") or "",
+        "pubdate": (it.get("pubDate") or "").replace("-", ""),  # 2024-03-15 → 20240315
+        "discount": str(it.get("priceSales") or it.get("priceStandard") or ""),  # 판매중 판별
+        "image": it.get("cover") or "",
+        "description": strip_tags(it.get("description") or ""),
+    }
+
+
+def fetch_naver_items(query, ttbkey, _unused=None):
+    """알라딘 상품 검색(ItemSearch) → 네이버 형태 아이템 리스트.
+    (함수명·시그니처는 호출부 호환을 위해 유지; 세 번째 인자는 미사용)"""
+    url = ALADIN_SEARCH + "?" + urllib.parse.urlencode({
+        "ttbkey": ttbkey, "Query": query, "QueryType": "Keyword",
+        "SearchTarget": "Book", "MaxResults": 50, "start": 1,
+        "Cover": "Big", "output": "js", "Version": "20131101",
     })
+    req = urllib.request.Request(url, headers={"User-Agent": "mjgg-archive/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return data.get("items", []) or []
+            raw = resp.read().decode("utf-8", "replace")
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            data = json.loads(re.sub(r"[\x00-\x1f]", " ", raw))  # 설명 내 제어문자 방어
+        if data.get("errorCode"):
+            print(f"    [알라딘 오류] {query!r}: {data.get('errorMessage')}")
+            return []
+        return [_aladin_to_item(it) for it in (data.get("item") or [])]
     except Exception as e:  # noqa: BLE001
-        print(f"    [네이버 호출 실패] {query!r}: {e}")
+        print(f"    [알라딘 호출 실패] {query!r}: {e}")
         return []
 
 
@@ -224,7 +256,7 @@ def _author_matches(item, author):
     return any(a and (db in a or a in db) for a in authors)
 
 
-def get_naver_book(title, author, publisher, client_id, client_secret, force_catalog=None):
+def get_naver_book(title, author, publisher, ttbkey, _unused=None, force_catalog=None):
     no_parens = re.sub(r"\s+", " ", _PARENS.sub("", title)).strip()
     compact = re.sub(r"\s+", "", title)
     # 부제 제거('원피스 106: 천재의 꿈' → '원피스 106'): 네이버 카탈로그에 부제가 없어 검색 0건인 경우 대비
@@ -251,7 +283,7 @@ def get_naver_book(title, author, publisher, client_id, client_secret, force_cat
     #    (호출 절약 + 동명이서 책에서의 조기 종료 방지).
     pool = {}
     for query in queries:
-        items = fetch_naver_items(query, client_id, client_secret)
+        items = fetch_naver_items(query, ttbkey)
         time.sleep(THROTTLE)
         for it in items:
             if force_catalog and force_catalog in (it.get("link") or ""):
@@ -339,12 +371,11 @@ def main():
     process_all = force or refresh
     load_env_local()
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    cid = os.environ.get("NAVER_CLIENT_ID")
-    csec = os.environ.get("NAVER_CLIENT_SECRET")
+    ttbkey = os.environ.get("ALADIN_TTB_KEY")
     if not key:
         sys.exit("SUPABASE_SERVICE_ROLE_KEY 가 필요합니다.")
-    if not cid or not csec:
-        sys.exit("NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 가 필요합니다.")
+    if not ttbkey:
+        sys.exit("ALADIN_TTB_KEY 가 필요합니다. (알라딘 상품 API TTBKey)")
 
     supabase = create_client(SUPABASE_URL, key)
 
@@ -390,7 +421,7 @@ def main():
             continue
         rep = reps[title]
         search_title = NAVER_TITLE_OVERRIDES.get(title, title)
-        nv = get_naver_book(search_title, rep["author"], rep["publisher"], cid, csec,
+        nv = get_naver_book(search_title, rep["author"], rep["publisher"], ttbkey,
                             force_catalog=NAVER_FORCE_CATALOG.get(title))
         # refresh 모드: 매칭 실패 시 기존 정보를 덮어쓰지 않고 보존(다운그레이드 방지)
         if not nv and refresh:

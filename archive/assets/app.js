@@ -736,7 +736,7 @@ async function renderBook() {
   const naverHTML = naver ? `
     <section class="section-pad book-now">
       ${sh("book", "현재 책 정보")}
-      <p class="section-note">네이버 책 기준 현재 정보예요. 당시 기록과 다를 수 있어요.</p>
+      <p class="section-note">지금 유통되는 책 정보 기준이에요. 당시 기록과 다를 수 있어요.</p>
       <div class="naver-card">
         <div class="naver-body">
           ${naver.image ? `<img class="naver-cover" src="${esc(naver.image)}" alt="${esc(stripTags(naver.naver_title || title))}" loading="lazy" />` : ""}
@@ -745,7 +745,7 @@ async function renderBook() {
             <p class="na">${esc((naver.naver_author || "").split("^").filter(Boolean).join(", "))}${naver.naver_publisher ? ` · ${esc(naver.naver_publisher)}` : ""}</p>
             ${naver.pubdate ? `<p class="nd">${esc(formatPubdate(naver.pubdate))} 출간</p>` : ""}
             ${description ? `<p class="desc">${esc(description)}${fullDescription.length > 200 ? "…" : ""}</p>` : ""}
-            ${naver.link ? `<a class="naver-link" href="${esc(naver.link)}" target="_blank" rel="noopener noreferrer">네이버 책 정보 보기 →</a>` : ""}
+            ${naver.link ? `<a class="naver-link" href="${esc(naver.link)}" target="_blank" rel="noopener noreferrer">책 정보 자세히 보기 →</a>` : ""}
           </div>
         </div>
       </div>
