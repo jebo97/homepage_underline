@@ -156,6 +156,13 @@ function authorLink(name, cls = "") {
 function stripTags(s) {
   return String(s ?? "").replace(/<[^>]+>/g, "");
 }
+// HTML 엔티티 디코드(&lt; → < 등). 알라딘 설명은 꺾쇠가 &lt;/&gt; 로 이스케이프돼 오므로,
+// stripTags(실제 태그 제거) → decodeEntities(엔티티 복원) → esc(안전 출력) 순서로 이중 이스케이프 방지.
+function decodeEntities(s) {
+  const ta = document.createElement("textarea");
+  ta.innerHTML = String(s ?? "");
+  return ta.value;
+}
 function publisherHref(name) {
   return `publisher.html?name=${encodeURIComponent(name)}`;
 }
@@ -729,7 +736,7 @@ async function renderBook() {
   const publisherHTML = (publishers && publishers.length ? publishers : (publisher ? [publisher] : []))
     .map((p) => publisherLink(p, "alink")).join(" · ");
   const maxYearlyWeeks = Math.max(1, ...yearlyGeneral.map((y) => y.weeks));
-  const fullDescription = naver?.description ? stripTags(naver.description) : "";
+  const fullDescription = naver?.description ? decodeEntities(stripTags(naver.description)) : "";
   const description = fullDescription.slice(0, 200);
 
   // 2. 현재 책 정보 (네이버) — 보조 정보, 위계 낮춤
@@ -739,9 +746,9 @@ async function renderBook() {
       <p class="section-note">지금 유통되는 책 정보 기준이에요. 당시 기록과 다를 수 있어요.</p>
       <div class="naver-card">
         <div class="naver-body">
-          ${naver.image ? `<img class="naver-cover" src="${esc(naver.image)}" alt="${esc(stripTags(naver.naver_title || title))}" loading="lazy" />` : ""}
+          ${naver.image ? `<img class="naver-cover" src="${esc(naver.image)}" alt="${esc(decodeEntities(stripTags(naver.naver_title || title)))}" loading="lazy" />` : ""}
           <div class="naver-info">
-            <h3>${esc(stripTags(naver.naver_title || title))}</h3>
+            <h3>${esc(decodeEntities(stripTags(naver.naver_title || title)))}</h3>
             <p class="na">${esc((naver.naver_author || "").split("^").filter(Boolean).join(", "))}${naver.naver_publisher ? ` · ${esc(naver.naver_publisher)}` : ""}</p>
             ${naver.pubdate ? `<p class="nd">${esc(formatPubdate(naver.pubdate))} 출간</p>` : ""}
             ${description ? `<p class="desc">${esc(description)}${fullDescription.length > 200 ? "…" : ""}</p>` : ""}
