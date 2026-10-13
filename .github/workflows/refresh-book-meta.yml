@@ -12,6 +12,11 @@ on:
     - cron: "0 18 * * 1"
   workflow_dispatch: {}   # 수동 실행 버튼
 
+# actions: write 는 맨 끝 keepalive 단계(워크플로 재활성화 API)용
+permissions:
+  contents: read
+  actions: write
+
 # 동시 실행 방지
 concurrency:
   group: refresh-book-meta
@@ -45,3 +50,11 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python .github/scripts/compute_stats.py
+
+      # 이 워크플로는 Supabase 에만 쓰고 커밋을 안 만들어서, 저장소에 60일간 커밋이 없으면
+      # GitHub 가 예약 실행을 자동 중지한다. 매 실행마다 스스로 재활성화해 타이머를 리셋.
+      - name: Keep workflow alive (60일 비활성 자동중지 방지)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/refresh-book-meta.yml/enable"
