@@ -614,7 +614,7 @@ async function renderYear() {
         ${highlightHTML}
         <section class="section-pad">
           ${sh("bookmark", "그해 책길에 오래 머문 책")}
-          <p class="section-note year-section-note">그해 주간 종합 베스트셀러 TOP 10에 오래 남아 있던 책들을 차트인 주수 기준으로 정리했습니다.</p>
+          <p class="section-note year-section-note">그해 주간 종합 10위 안에 오래 남아 있던 책들을 차트인 주수 기준으로 정리했습니다.</p>
           ${top10HTML}
         </section>
         <section class="section-pad year-field-section">
