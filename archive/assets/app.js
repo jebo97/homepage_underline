@@ -270,6 +270,7 @@ function renderSourceFooter() {
   if (!el) return;
   el.className = "source-footer";
   el.innerHTML = `<p class="sf-source">베스트셀러 데이터 출처: <a href="https://www.kyobobook.co.kr/" target="_blank" rel="noopener noreferrer">교보문고</a> (https://www.kyobobook.co.kr/)</p>
+    <p class="sf-scope">종합 차트는 교보문고 주간 종합 베스트셀러 TOP 10까지만 기록합니다. 분야별 순위는 '숲길 갈래별 기록'에 따로 모았습니다.</p>
     <p class="sf-credit">문장숲 책길은 <a href="${esc(HOME_URL)}">밑줄긋기</a>가 엮었습니다 · © 2026 혜적선</p>`;
 }
 
@@ -613,7 +614,7 @@ async function renderYear() {
         ${highlightHTML}
         <section class="section-pad">
           ${sh("bookmark", "그해 책길에 오래 머문 책")}
-          <p class="section-note year-section-note">그해 베스트셀러 목록에 오래 남아 있던 책들을 차트인 주수 기준으로 정리했습니다.</p>
+          <p class="section-note year-section-note">그해 주간 종합 베스트셀러 TOP 10에 오래 남아 있던 책들을 차트인 주수 기준으로 정리했습니다.</p>
           ${top10HTML}
         </section>
         <section class="section-pad year-field-section">
@@ -770,7 +771,7 @@ async function renderBook() {
     <div class="book-stats">${statBoxes.map(([v, u, c, empty]) =>
       `<div class="box${empty ? " box-empty" : ""}"><div class="big">${v ?? "—"}${u ? `<span class="u">${u}</span>` : ""}</div><div class="cap">${c}</div></div>`).join("")}</div>`
     : byCategory.length > 0
-      ? `<p class="muted">종합 차트엔 오르지 않았지만, 아래 <b>숲길 갈래별 기록</b>에 이 책의 발자취가 있어요.</p>`
+      ? `<p class="muted">주간 종합 TOP 10에 든 기록은 없지만, 아래 <b>숲길 갈래별 기록</b>(분야별 차트)에 이 책의 발자취가 있어요.</p>`
       : `<p class="muted">아직 책길에 머문 기록이 없어요</p>`;
 
   // 4. 연도별 책길 흐름
@@ -820,6 +821,7 @@ async function renderBook() {
         ${naverHTML}
         <section class="section-pad">
           ${sh("bookmark", "이 책이 머문 책길 기록")}
+          <p class="section-note">교보문고 주간 종합 베스트셀러 TOP 10 기준이에요. 11위 이하 순위는 기록하지 않아요.</p>
           ${recordHTML}
         </section>
         ${yearlyHTML}
