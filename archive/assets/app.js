@@ -270,7 +270,7 @@ function renderSourceFooter() {
   if (!el) return;
   el.className = "source-footer";
   el.innerHTML = `<p class="sf-source">베스트셀러 데이터 출처: <a href="https://www.kyobobook.co.kr/" target="_blank" rel="noopener noreferrer">교보문고</a> (https://www.kyobobook.co.kr/)</p>
-    <p class="sf-scope">종합 차트는 교보문고 주간 종합 베스트셀러 TOP 10까지만 기록합니다. 분야별 순위는 '숲길 갈래별 기록'에 따로 모았습니다.</p>
+    <p class="sf-scope">종합 차트는 교보문고 주간 종합 순위 10위, 분야별 순위 5위까지 기록합니다.</p>
     <p class="sf-credit">문장숲 책길은 <a href="${esc(HOME_URL)}">밑줄긋기</a>가 엮었습니다 · © 2026 혜적선</p>`;
 }
 
