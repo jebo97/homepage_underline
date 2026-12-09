@@ -771,8 +771,8 @@ async function renderBook() {
     <div class="book-stats">${statBoxes.map(([v, u, c, empty]) =>
       `<div class="box${empty ? " box-empty" : ""}"><div class="big">${v ?? "—"}${u ? `<span class="u">${u}</span>` : ""}</div><div class="cap">${c}</div></div>`).join("")}</div>`
     : byCategory.length > 0
-      ? `<p class="muted">종합 10위 안에 든 기록은 없지만, 아래 <b>숲길 갈래별 기록</b>에 남아 있어요.</p>`
-      : `<p class="muted">아직 책길에 머문 기록이 없어요</p>`;
+      ? `<p class="section-note">종합 10위 안에 든 기록은 없지만, 아래 <b>숲길 갈래별 기록</b>에 남아 있어요.</p>`
+      : `<p class="section-note">아직 책길에 머문 기록이 없어요</p>`;
 
   // 4. 연도별 책길 흐름
   const yearlyHTML = (generalWeeks > 0 && yearlyGeneral.length) ? `
