@@ -701,7 +701,8 @@ async function getBookData(title) {
       .sort((a, b) => b.weeks - a.weeks || a.title.localeCompare(b.title))
       .slice(0, 5);
   }
-  return { author, publisher, publishers, generalWeeks, oneWeeks, bestRank, firstYear, yearlyGeneral, byCategory, mainField, fieldMates };
+  return { author, publisher, publishers, generalWeeks, oneWeeks, bestRank, firstYear, yearlyGeneral, byCategory, mainField, fieldMates,
+    found: history.length > 0, failed: Boolean(error) };
 }
 
 // 사전 적재된 네이버 메타데이터 (book_meta). 없거나 미매칭이면 null.
@@ -730,6 +731,13 @@ async function renderBook() {
   }
   setPageMeta({ title: `${title} · 문장숲 책길` });
   const [data, naver] = await Promise.all([getBookData(title), getNaverMeta(title)]);
+  // 기록이 하나도 없는 제목(잘못된 주소·기록에서 제외한 책)은 책 정보도 보이지 않고, 검색엔진 색인에서도 빠지게 한다.
+  if (!data.found) {
+    if (!data.failed) document.head.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+    setPageMeta({ title: "문장숲 책길" });
+    root.innerHTML = `<main><div class="wrap wrap-3xl nav-pad-top"><p class="empty">${data.failed ? "기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요." : "책을 찾지 못했어요."} <a class="back-link" href="index.html">← 문장숲 책길로</a></p></div></main>`;
+    return;
+  }
   const { author, publisher, publishers, generalWeeks, oneWeeks, bestRank, firstYear, yearlyGeneral, byCategory, mainField, fieldMates } = data;
   setPageMeta({
     description: `${title}${author ? " · " + author : ""}${publisher ? " (" + publisher + ")" : ""} — 교보문고 베스트셀러 차트인 기록과 함께 오른 흐름을 살펴봅니다.`,
