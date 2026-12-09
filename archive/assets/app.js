@@ -821,7 +821,6 @@ async function renderBook() {
         ${naverHTML}
         <section class="section-pad">
           ${sh("bookmark", "이 책이 머문 책길 기록")}
-          <p class="section-note">교보문고 주간 종합 베스트셀러 TOP 10 기준이에요. 11위 이하 순위는 기록하지 않아요.</p>
           ${recordHTML}
         </section>
         ${yearlyHTML}
