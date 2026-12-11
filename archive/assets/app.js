@@ -1111,6 +1111,29 @@ function buildByCategory(all) {
   })).sort((a, b) => b.weeks - a.weeks || a.category.localeCompare(b.category));
 }
 
+// 작가·출판사 요약 카드. 종합 차트 기록이 있으면 종합 기준, 없으면 여덟 숲길(분야별 차트) 기준으로 센다.
+// 종합 기록이 없을 때 '0주·0권' 대신 실제로 남긴 분야별 기록을 보여 주기 위함.
+function summaryStats({ all, chartinWeeks, oneWeeks, bookCount, yearRangeShort }) {
+  if (chartinWeeks > 0) {
+    return {
+      fieldBased: false, count: bookCount,
+      boxes: oneWeeks > 0
+        ? [[chartinWeeks, "주", "총 차트인 주수"], [oneWeeks, "주", "1위 유지"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]]
+        : [[chartinWeeks, "주", "총 차트인 주수"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]],
+    };
+  }
+  const rows = all.filter((r) => r.category !== "종합" && !EXCLUDED_FIELDS.has(normalizeCategory(r.category)));
+  const weeks = rows.length;
+  const ones = rows.filter((r) => r.rank === 1).length;
+  const books = new Set(rows.map((r) => r.title)).size;
+  return {
+    fieldBased: true, count: books,
+    boxes: ones > 0
+      ? [[weeks, "주", "숲길에 머문 주수"], [ones, "주", "숲길 1위"], [books, "권", "숲길에 오른 책"], [yearRangeShort, "", "기록된 해"]]
+      : [[weeks, "주", "숲길에 머문 주수"], [books, "권", "숲길에 오른 책"], [yearRangeShort, "", "기록된 해"]],
+  };
+}
+
 // 숲길 갈래별 기록 섹션 HTML. 갈래를 누르면 그 숲길에 오른 책 목록이 펼쳐진다.
 function catSectionHTML(byCategory) {
   if (!byCategory.length) return "";
@@ -1186,9 +1209,8 @@ async function renderAuthor() {
   const yearRangeShort = firstYear === lastYear ? `${firstYear}` : `${firstYear}–${String(lastYear).slice(-2)}`;
 
   // 작가 책길 요약 카드 (1위 유지 있으면 4개)
-  const statBoxes = oneWeeks > 0
-    ? [[chartinWeeks, "주", "총 차트인 주수"], [oneWeeks, "주", "1위 유지"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]]
-    : [[chartinWeeks, "주", "총 차트인 주수"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]];
+  const summary = summaryStats({ all, chartinWeeks, oneWeeks, bookCount, yearRangeShort });
+  const statBoxes = summary.boxes;
   const statHTML = statBoxes.map(([v, u, c]) =>
     `<div class="box"><div class="big">${v}<span class="u">${u}</span></div><div class="cap">${c}</div></div>`).join("");
 
@@ -1224,7 +1246,7 @@ async function renderAuthor() {
         <header class="book-page-header">
           <a class="back-link" href="authors.html">← 작가의 숲</a>
           <h1 class="book-title-lg">${esc(name)}</h1>
-          <p class="book-meta">${bookCount}권 · ${yearRange} 책길 기록</p>
+          <p class="book-meta">${summary.count}권 · ${yearRange} ${summary.fieldBased ? "숲길" : "책길"} 기록</p>
           <p class="book-hero-desc">이 작가가 문장숲 책길에 남긴 흐름을 모았습니다.</p>
         </header>
         <section class="section-pad book-now">
@@ -1418,9 +1440,8 @@ async function renderPublisher() {
   const yearRange = firstYear === lastYear ? `${firstYear}` : `${firstYear}–${lastYear}`;
   const yearRangeShort = firstYear === lastYear ? `${firstYear}` : `${firstYear}–${String(lastYear).slice(-2)}`;
 
-  const statBoxes = oneWeeks > 0
-    ? [[chartinWeeks, "주", "총 차트인 주수"], [oneWeeks, "주", "1위 유지"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]]
-    : [[chartinWeeks, "주", "총 차트인 주수"], [bookCount, "권", "책길에 오른 책"], [yearRangeShort, "", "기록된 해"]];
+  const summary = summaryStats({ all, chartinWeeks, oneWeeks, bookCount, yearRangeShort });
+  const statBoxes = summary.boxes;
   const statHTML = statBoxes.map(([v, u, c]) =>
     `<div class="box"><div class="big">${v}<span class="u">${u}</span></div><div class="cap">${c}</div></div>`).join("");
 
@@ -1465,7 +1486,7 @@ async function renderPublisher() {
         <header class="book-page-header">
           <a class="back-link" href="publishers.html">← 출판사의 정원</a>
           <h1 class="book-title-lg">${esc(name)}</h1>
-          <p class="book-meta">${bookCount}권 · ${yearRange} 정원 기록</p>
+          <p class="book-meta">${summary.count}권 · ${yearRange} ${summary.fieldBased ? "숲길" : "정원"} 기록</p>
           <p class="book-hero-desc">이 출판사가 문장숲 책길에 피워낸 흐름을 모았습니다.</p>
         </header>
         <section class="section-pad book-now">
