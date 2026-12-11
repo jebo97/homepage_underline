@@ -1058,6 +1058,8 @@ a.weeks { text-decoration: none; transition: background .2s, color .2s; }
 .book-hero-desc { margin: 0.75rem 0 0; color: #8b95a5; font-size: 0.95rem; line-height: 1.7; }
 .book-road-page .section-pad { padding-top: 4.5rem; }
 .book-road-page .book-now { padding-top: 1.5rem; }
+/* 제목 바로 다음 첫 섹션은 어떤 섹션이든 같은 간격(책 정보·종합 기록이 빠진 책도 여백이 벌어지지 않게) */
+.book-road-page .book-page-header + .section-pad { padding-top: 1.5rem; }
 /* 작가 책길 리스트의 순위 번호 */
 .book-road-page .comp-rank { flex-shrink: 0; width: 1.9rem; color: #9b7619; font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .book-road-page .section-heading { color: var(--navy); border-left-color: var(--gold); font-weight: 800; margin-bottom: 0.7rem; }
