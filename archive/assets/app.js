@@ -1135,7 +1135,8 @@ function summaryStats({ all, chartinWeeks, oneWeeks, bookCount, yearRangeShort }
 }
 
 // 숲길 갈래별 기록 섹션 HTML. 갈래를 누르면 그 숲길에 오른 책 목록이 펼쳐진다.
-function catSectionHTML(byCategory) {
+// fieldOnly: 종합 기록 없이 분야별 기록만 있는 작가·출판사(요약 카드도 분야별 기준이라 "주수가 다를 수 있어요" 안내가 불필요).
+function catSectionHTML(byCategory, { fieldOnly = false } = {}) {
   if (!byCategory.length) return "";
   const catRow = ({ category, weeks, books, titleList }) => {
     const cn = esc(FIELD_DISPLAY_NAMES[category] ?? category);
@@ -1149,7 +1150,7 @@ function catSectionHTML(byCategory) {
   return `
     <section class="section-pad">
       ${sh("leaf", "숲길 갈래별 기록")}
-      <p class="section-note">분야별 차트 기준이라 전체 기록과 주수가 다를 수 있어요. 갈래를 누르면 그 숲길에 오른 책들을 볼 수 있어요.</p>
+      <p class="section-note">${fieldOnly ? "" : "분야별 차트 기준이라 전체 기록과 주수가 다를 수 있어요. "}갈래를 누르면 그 숲길에 오른 책들을 볼 수 있어요.</p>
       <div class="cat-list">${byCategory.map(catRow).join("")}</div>
     </section>`;
 }
@@ -1238,7 +1239,7 @@ async function renderAuthor() {
         </a>`).join("")}</div>
     </section>` : "";
 
-  const catHTML = catSectionHTML(byCategory);
+  const catHTML = catSectionHTML(byCategory, { fieldOnly: summary.fieldBased });
 
   root.innerHTML = `
     <main class="book-road-page">
@@ -1469,7 +1470,7 @@ async function renderPublisher() {
         </a>`).join("")}</div>
     </section>` : "";
 
-  const catHTML = catSectionHTML(byCategory);
+  const catHTML = catSectionHTML(byCategory, { fieldOnly: summary.fieldBased });
 
   const introHTML = intro && intro.body ? `
     <section class="section-pad publisher-intro">
