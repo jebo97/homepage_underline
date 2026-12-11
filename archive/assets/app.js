@@ -709,7 +709,7 @@ async function getBookData(title) {
 async function getNaverMeta(title) {
   try {
     const { data, error } = await supabase
-      .from("book_meta").select("*").eq("title", title).maybeSingle();
+      .from("book_meta").select("title, naver_title, naver_author, naver_publisher, pubdate, image, link, matched").eq("title", title).maybeSingle();
     if (error || !data || !data.matched) return null;
     return data;
   } catch {
@@ -745,8 +745,7 @@ async function renderBook() {
   const publisherHTML = (publishers && publishers.length ? publishers : (publisher ? [publisher] : []))
     .map((p) => publisherLink(p, "alink")).join(" · ");
   const maxYearlyWeeks = Math.max(1, ...yearlyGeneral.map((y) => y.weeks));
-  const fullDescription = naver?.description ? decodeEntities(stripTags(naver.description)) : "";
-  const description = fullDescription.slice(0, 200);
+  // 책 소개(출판사 글)는 보여 주지 않는다(2026-12-11 결정). 궁금하면 '책 정보 자세히 보기' 링크로.
 
   // 2. 현재 책 정보 (네이버) — 보조 정보, 위계 낮춤
   const naverHTML = naver ? `
@@ -760,7 +759,6 @@ async function renderBook() {
             <h3>${esc(decodeEntities(stripTags(naver.naver_title || title)))}</h3>
             <p class="na">${esc((naver.naver_author || "").split("^").filter(Boolean).join(", "))}${naver.naver_publisher ? ` · ${esc(naver.naver_publisher)}` : ""}</p>
             ${naver.pubdate ? `<p class="nd">${esc(formatPubdate(naver.pubdate))} 출간</p>` : ""}
-            ${description ? `<p class="desc">${esc(description)}${fullDescription.length > 200 ? "…" : ""}</p>` : ""}
             ${naver.link ? `<a class="naver-link" href="${esc(naver.link)}" target="_blank" rel="noopener noreferrer">책 정보 자세히 보기 →</a>` : ""}
           </div>
         </div>
