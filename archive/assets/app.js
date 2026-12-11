@@ -775,12 +775,13 @@ async function renderBook() {
     [bestRank, "위", "최고 순위"],
     [firstYear, "년", "처음 오른 해"],
   ];
+  // 종합 차트 기록이 없는 책은 이 섹션 자체를 숨긴다(빈 기록·"없음" 안내 대신 바로 숲길 갈래별 기록으로).
   const recordHTML = generalWeeks > 0 ? `
-    <div class="book-stats">${statBoxes.map(([v, u, c, empty]) =>
-      `<div class="box${empty ? " box-empty" : ""}"><div class="big">${v ?? "—"}${u ? `<span class="u">${u}</span>` : ""}</div><div class="cap">${c}</div></div>`).join("")}</div>`
-    : byCategory.length > 0
-      ? `<p class="section-note">종합 10위 안에 든 기록은 없지만, 아래 <b>숲길 갈래별 기록</b>에 남아 있어요.</p>`
-      : `<p class="section-note">아직 책길에 머문 기록이 없어요</p>`;
+        <section class="section-pad">
+          ${sh("bookmark", "이 책이 머문 책길 기록")}
+          <div class="book-stats">${statBoxes.map(([v, u, c, empty]) =>
+      `<div class="box${empty ? " box-empty" : ""}"><div class="big">${v ?? "—"}${u ? `<span class="u">${u}</span>` : ""}</div><div class="cap">${c}</div></div>`).join("")}</div>
+        </section>` : "";
 
   // 4. 연도별 책길 흐름
   const yearlyHTML = (generalWeeks > 0 && yearlyGeneral.length) ? `
@@ -827,10 +828,7 @@ async function renderBook() {
           <p class="book-hero-desc">이 책이 문장숲 책길에 남긴 흐름을 모았습니다.</p>
         </header>
         ${naverHTML}
-        <section class="section-pad">
-          ${sh("bookmark", "이 책이 머문 책길 기록")}
-          ${recordHTML}
-        </section>
+        ${recordHTML}
         ${yearlyHTML}
         ${catHTML}
         ${compHTML}
