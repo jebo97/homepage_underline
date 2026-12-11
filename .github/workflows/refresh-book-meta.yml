@@ -36,7 +36,11 @@ jobs:
       - name: Install dependencies
         run: pip install supabase
 
-      - name: Refresh book_meta (알라딘 가중 순환)
+      # [중지 2026-12-11] 알라딘 OpenAPI 종료(errorCode 999: www.aladin.co.kr 도메인 OpenAPI 서비스 종료).
+      # 매주 수천 건이 전부 실패만 해서 끈다(--refresh 라 기존 정보는 보존돼 왔음).
+      # 국립중앙도서관 서지정보 API 로 교체한 뒤 다시 켠다. 저자 통계 집계·keepalive 는 계속 실행.
+      - name: Refresh book_meta (알라딘 가중 순환) — 중지
+        if: ${{ false }}
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ALADIN_TTB_KEY: ${{ secrets.ALADIN_TTB_KEY }}
