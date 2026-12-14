@@ -882,7 +882,7 @@ async function renderSearch() {
           <div class="search-block">${searchFormHTML("large", query)}</div>
         </header>
         <section id="search-results" class="section-pad book-now">
-          ${query ? `<p class="loading">검색 중…</p>` : ""}
+          ${query ? `<p class="loading" role="status">검색 중…</p>` : ""}
         </section>
       </div>
       ${slimCtaHTML()}
@@ -1010,7 +1010,7 @@ async function renderAuthors() {
         <section id="author-field-strength" class="section-pad">
           ${sh(by === "one" ? "star" : by === "books" ? "pen" : "bookmark", (AUTHOR_FIELD[by] ?? AUTHOR_FIELD.chartin).title)}
           <p class="section-note">${(AUTHOR_FIELD[by] ?? AUTHOR_FIELD.chartin).note}</p>
-          <p class="loading">숲길별 기록을 살펴보는 중…</p>
+          <p class="loading" role="status">숲길별 기록을 살펴보는 중…</p>
         </section>
       </div>
       ${slimCtaHTML()}
@@ -1350,7 +1350,7 @@ async function renderPublishers() {
         <section id="field-strength" class="section-pad">
           ${sh(by === "one" ? "star" : by === "books" ? "pen" : "bookmark", (PUBLISHER_FIELD[by] ?? PUBLISHER_FIELD.chartin).title)}
           <p class="section-note">${(PUBLISHER_FIELD[by] ?? PUBLISHER_FIELD.chartin).note}</p>
-          <p class="loading">숲길별 기록을 살펴보는 중…</p>
+          <p class="loading" role="status">숲길별 기록을 살펴보는 중…</p>
         </section>
       </div>
       ${slimCtaHTML()}
