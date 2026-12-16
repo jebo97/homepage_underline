@@ -945,6 +945,19 @@
     .forest-link-grid .forest-link-card .section-label { align-self: center; }
     .forest-link-grid .forest-link-desc { flex: 1; }
     @media (max-width: 700px){ .forest-link-grid { grid-template-columns: 1fr; } }
+
+    .nav-store {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 100px;
+      font-family: 'Noto Sans KR', sans-serif; font-size: 12px;
+      text-decoration: none; white-space: nowrap;
+    }
+    /* 모바일: 로고와 겹치지 않도록 스토어 버튼을 아이콘만 있는 원형으로 */
+    @media (max-width: 480px) {
+      .nav-store { width: 40px; height: 40px; padding: 0; justify-content: center; }
+      .nav-store svg { width: 18px; height: 18px; }
+      .nav-store-label { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -956,13 +969,13 @@
       <span style="font-family:'Noto Sans KR',sans-serif;font-size:15px;font-weight:700;color:#1B2A4A;letter-spacing:-0.3px;white-space:nowrap;">밑줄긋기</span>
     </div>
     <div style="display:flex;gap:8px;flex-shrink:0;align-items:center;">
-      <a href="https://apps.apple.com/kr/app/id6760542925" target="_blank" rel="noopener" style="background:#1B2A4A;color:#fff;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:500;padding:7px 14px;border-radius:100px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;">
+      <a href="https://apps.apple.com/kr/app/id6760542925" target="_blank" rel="noopener" class="nav-store" aria-label="App Store에서 받기" style="background:#1B2A4A;color:#fff;font-weight:500;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-        App Store
+        <span class="nav-store-label">App Store</span>
       </a>
-      <a href="https://play.google.com/store/apps/details?id=com.mjgg.underline" target="_blank" rel="noopener" style="background:#FFD600;color:#1B2A4A;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:700;padding:7px 14px;border-radius:100px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;">
+      <a href="https://play.google.com/store/apps/details?id=com.mjgg.underline" target="_blank" rel="noopener" class="nav-store" aria-label="Google Play에서 받기" style="background:#FFD600;color:#1B2A4A;font-weight:700;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.37.2.8.2 1.17-.01l12.44-7.18-2.79-2.79-10.82 9.98zM.5 1.5C.19 1.88 0 2.43 0 3.13v17.74c0 .7.19 1.25.5 1.63l.08.08 9.94-9.94v-.23L.58 1.42.5 1.5zm20.24 8.96l-2.78-1.6-3.14 3.14 3.14 3.14 2.8-1.62c.8-.46.8-1.21-.02-1.67v.01zM4.35.25L16.79 7.43 14 10.22 3.18.24c.37-.21.8-.21 1.17.01z"/></svg>
-        Google Play
+        <span class="nav-store-label">Google Play</span>
       </a>
     </div>
   </nav>
